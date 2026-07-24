@@ -10,11 +10,16 @@ export const initEmailJS = () => {
 };
 
 export const sendEnquiry = async (formData) => {
+  if (!config.EMAILJS_PUBLIC_KEY || !config.EMAILJS_SERVICE_ID || !config.EMAILJS_TEMPLATE_ID ||
+      config.EMAILJS_PUBLIC_KEY === "YOUR_EMAILJS_PUBLIC_KEY" || 
+      config.EMAILJS_SERVICE_ID === "YOUR_EMAILJS_SERVICE_ID" || 
+      config.EMAILJS_TEMPLATE_ID === "YOUR_EMAILJS_TEMPLATE_ID") {
+    const errorMsg = 'EmailJS configuration is missing! Please configure VITE_EMAILJS_PUBLIC_KEY, VITE_EMAILJS_SERVICE_ID, and VITE_EMAILJS_TEMPLATE_ID in code/.env or config.js.';
+    alert(errorMsg);
+    throw new Error(errorMsg);
+  }
   if (!window.emailjs) {
     throw new Error('EmailJS SDK is not loaded. Please check your network connection.');
-  }
-  if (!config.EMAILJS_SERVICE_ID || !config.EMAILJS_TEMPLATE_ID) {
-    throw new Error('EmailJS Service ID or Template ID is not configured.');
   }
 
   // Send notification to company
