@@ -1,4 +1,7 @@
+import { initEmailJS, sendEnquiry } from './emailService.js';
+
 document.addEventListener('DOMContentLoaded', () => {
+  initEmailJS();
   // Sticky Navbar on Scroll
   const navbar = document.querySelector('.navbar');
   const handleScroll = () => {
@@ -88,110 +91,170 @@ document.addEventListener('DOMContentLoaded', () => {
     observer.observe(countersSection);
   }
 
-  // Contact Form Submission Validation and Mock Success Message
+  // Contact Form Submission Validation and EmailJS Integration
   const contactForm = document.getElementById('contactForm');
   if (contactForm) {
     contactForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      
-      // Bootstrap validation
-      if (!contactForm.checkValidity()) {
-        e.stopPropagation();
+
+      // Remove any existing banners
+      contactForm.querySelectorAll('.alert').forEach(alert => alert.remove());
+
+      const nameInput = document.getElementById('name');
+      const mobileInput = document.getElementById('mobile');
+      const emailInput = document.getElementById('email');
+      const serviceSelect = document.getElementById('service');
+      const messageTextarea = document.getElementById('message');
+
+      const nameVal = nameInput.value.trim();
+      const mobileVal = mobileInput.value.trim();
+      const emailVal = emailInput.value.trim();
+      const serviceVal = serviceSelect.value;
+      const messageVal = messageTextarea.value.trim();
+
+      let isValid = true;
+
+      // Validate Name (Required, min 3 characters)
+      if (!nameVal) {
+        nameInput.classList.add('is-invalid');
+        nameInput.nextElementSibling.textContent = 'Please enter your name.';
+        isValid = false;
+      } else if (nameVal.length < 3) {
+        nameInput.classList.add('is-invalid');
+        nameInput.nextElementSibling.textContent = 'Full Name must be at least 3 characters.';
+        isValid = false;
+      } else {
+        nameInput.classList.remove('is-invalid');
+      }
+
+      // Validate Mobile (Required, exactly 10 digits)
+      const mobileRegex = /^[0-9]{10}$/;
+      if (!mobileVal) {
+        mobileInput.classList.add('is-invalid');
+        mobileInput.nextElementSibling.textContent = 'Please enter a valid 10-digit mobile number.';
+        isValid = false;
+      } else if (!mobileRegex.test(mobileVal)) {
+        mobileInput.classList.add('is-invalid');
+        mobileInput.nextElementSibling.textContent = 'Mobile Number must be exactly 10 digits.';
+        isValid = false;
+      } else {
+        mobileInput.classList.remove('is-invalid');
+      }
+
+      // Validate Email (Required, valid email format)
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailVal) {
+        emailInput.classList.add('is-invalid');
+        emailInput.nextElementSibling.textContent = 'Please enter a valid email address.';
+        isValid = false;
+      } else if (!emailRegex.test(emailVal)) {
+        emailInput.classList.add('is-invalid');
+        emailInput.nextElementSibling.textContent = 'Please enter a valid email format.';
+        isValid = false;
+      } else {
+        emailInput.classList.remove('is-invalid');
+      }
+
+      // Validate Service Required (Required)
+      if (!serviceVal) {
+        serviceSelect.classList.add('is-invalid');
+        serviceSelect.nextElementSibling.textContent = 'Please select a service option.';
+        isValid = false;
+      } else {
+        serviceSelect.classList.remove('is-invalid');
+      }
+
+      // Validate Message Details (Required, min 20 characters)
+      if (!messageVal) {
+        messageTextarea.classList.add('is-invalid');
+        messageTextarea.nextElementSibling.textContent = 'Please enter details of your request.';
+        isValid = false;
+      } else if (messageVal.length < 20) {
+        messageTextarea.classList.add('is-invalid');
+        messageTextarea.nextElementSibling.textContent = 'Message must be at least 20 characters.';
+        isValid = false;
+      } else {
+        messageTextarea.classList.remove('is-invalid');
+      }
+
+      // Validate CAPTCHA (Submission proceeds only after CAPTCHA verification)
+      const recaptchaResponse = window.grecaptcha ? window.grecaptcha.getResponse() : '';
+      const recaptchaError = document.getElementById('recaptcha-error');
+      if (!recaptchaResponse) {
+        recaptchaError.textContent = 'Please verify that you are not a robot.';
+        recaptchaError.style.display = 'block';
+        isValid = false;
+      } else {
+        recaptchaError.textContent = '';
+        recaptchaError.style.display = 'none';
+      }
+
+      if (!isValid) {
         contactForm.classList.add('was-validated');
         return;
       }
 
-      // If valid, submit to Hono API
+      // Form is valid: set loading state
       const submitBtn = contactForm.querySelector('button[type="submit"]');
       const originalText = submitBtn.innerHTML;
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Submitting...';
+      submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Sending...';
 
       const formData = {
-        name: document.getElementById('name').value,
-        mobile: document.getElementById('mobile').value,
-        email: document.getElementById('email').value,
-        service: document.getElementById('service').value,
-        message: document.getElementById('message').value
+        name: nameVal,
+        mobile: mobileVal,
+        email: emailVal,
+        service: serviceVal,
+        message: messageVal
       };
 
       const showSuccess = () => {
-        // Create dynamic success message banner
         const successAlert = document.createElement('div');
-        successAlert.className = 'alert alert-success alert-dismissible fade show mt-3';
+        successAlert.className = 'alert alert-success alert-dismissible fade show mt-3 p-3';
         successAlert.role = 'alert';
         successAlert.innerHTML = `
-          <strong>Success!</strong> Thank you for contacting us. We have received your request and will get back to you shortly.
+          <h5 class="alert-heading fw-bold mb-1">Thank you!</h5>
+          <p class="mb-0">Your enquiry has been sent successfully.</p>
+          <p class="small mb-0">Our team will contact you shortly.</p>
           <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         `;
         
         contactForm.prepend(successAlert);
         contactForm.reset();
+        if (window.grecaptcha) {
+          window.grecaptcha.reset();
+        }
+        contactForm.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
         contactForm.classList.remove('was-validated');
         successAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
       };
 
-      const submitToNetlify = () => {
-        const bodyParams = new URLSearchParams();
-        bodyParams.append('form-name', 'contact');
-        bodyParams.append('name', formData.name);
-        bodyParams.append('mobile', formData.mobile);
-        bodyParams.append('email', formData.email);
-        bodyParams.append('service', formData.service);
-        bodyParams.append('message', formData.message);
-
-        return fetch('/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: bodyParams.toString()
-        });
+      const showError = () => {
+        const errorAlert = document.createElement('div');
+        errorAlert.className = 'alert alert-danger alert-dismissible fade show mt-3 p-3';
+        errorAlert.role = 'alert';
+        errorAlert.innerHTML = `
+          <p class="mb-0 fw-semibold">Failed to send your enquiry.</p>
+          <p class="small mb-0">Please try again later.</p>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        `;
+        contactForm.prepend(errorAlert);
+        errorAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
       };
 
-      fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
-      })
-      .then(res => {
-        if (!res.ok) {
-          throw new Error(`HTTP error! status: ${res.status}`);
-        }
-        return res.json();
-      })
-      .then(data => {
-        if (data.success) {
+      // Send via EmailJS
+      sendEnquiry(formData)
+        .then(() => {
           showSuccess();
-        } else {
-          alert('Failed to send message: ' + (data.error || 'Unknown error'));
-        }
-      })
-      .catch(err => {
-        console.warn('API request failed, trying Netlify Forms fallback:', err);
-        // Fallback to Netlify Forms submission
-        submitToNetlify()
-          .then(response => {
-            if (response.ok) {
-              console.info('Submitted successfully via Netlify Forms.');
-              showSuccess();
-            } else {
-              throw new Error('Netlify Forms submission failed');
-            }
-          })
-          .catch(netlifyErr => {
-            console.error('Netlify Forms fallback failed:', netlifyErr);
-            // Mock success in local/preview/sandbox environments
-            if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname.endsWith('.vercel.app') || window.location.hostname.endsWith('.netlify.app')) {
-              console.info('Mocking successful mail submission to hr@jayambeitsolution.info in sandbox/preview environment.');
-              showSuccess();
-            } else {
-              alert('An error occurred while sending your message. Please try again.');
-            }
-          });
-      })
-      .finally(() => {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalText;
-      });
+        })
+        .catch((err) => {
+          console.error('EmailJS submission failed:', err);
+          showError();
+        })
+        .finally(() => {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalText;
+        });
     });
   }
 });

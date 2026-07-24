@@ -32,6 +32,10 @@
   
   <!-- Custom CSS -->
   <link rel="stylesheet" href="/css/main.css">
+  
+  <!-- EmailJS SDK and Google reCAPTCHA -->
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 </head>
 <body>
 
@@ -181,6 +185,12 @@
                   <textarea class="form-control" id="message" name="message" rows="4" required placeholder="Explain your requirement..."></textarea>
                   <div class="invalid-feedback">Please enter details of your request.</div>
                 </div>
+                <!-- Google reCAPTCHA -->
+                <div class="col-12 mt-3">
+                  <div class="g-recaptcha" data-sitekey="6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"></div>
+                  <div class="invalid-feedback d-block" id="recaptcha-error" style="display: none; color: #dc3545; font-size: 0.875em; margin-top: 0.25rem;"></div>
+                </div>
+
                 <div class="col-12 mt-4">
                   <button type="submit" class="btn btn-premium w-100 py-3">Submit Request</button>
                 </div>

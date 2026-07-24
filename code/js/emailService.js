@@ -1,0 +1,52 @@
+import { config } from './config.js';
+
+export const initEmailJS = () => {
+  if (window.emailjs && config.EMAILJS_PUBLIC_KEY) {
+    window.emailjs.init(config.EMAILJS_PUBLIC_KEY);
+    console.info('EmailJS successfully initialized.');
+  } else {
+    console.warn('EmailJS SDK not found or EMAILJS_PUBLIC_KEY missing.');
+  }
+};
+
+export const sendEnquiry = async (formData) => {
+  if (!window.emailjs) {
+    throw new Error('EmailJS SDK is not loaded. Please check your network connection.');
+  }
+  if (!config.EMAILJS_SERVICE_ID || !config.EMAILJS_TEMPLATE_ID) {
+    throw new Error('EmailJS Service ID or Template ID is not configured.');
+  }
+
+  // Send notification to company
+  const response = await window.emailjs.send(
+    config.EMAILJS_SERVICE_ID,
+    config.EMAILJS_TEMPLATE_ID,
+    {
+      from_name: formData.name,
+      mobile: formData.mobile,
+      reply_to: formData.email,
+      service: formData.service,
+      message: formData.message
+    }
+  );
+
+  // Send auto-reply to visitor if configured
+  if (config.EMAILJS_AUTOREPLY_TEMPLATE_ID) {
+    try {
+      await window.emailjs.send(
+        config.EMAILJS_SERVICE_ID,
+        config.EMAILJS_AUTOREPLY_TEMPLATE_ID,
+        {
+          from_name: formData.name,
+          service: formData.service,
+          reply_to: formData.email
+        }
+      );
+      console.info('Auto-reply confirmation email sent to visitor.');
+    } catch (autoReplyErr) {
+      console.warn('Auto-reply confirmation failed to send:', autoReplyErr);
+    }
+  }
+
+  return response;
+};
