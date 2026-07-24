@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Jay Ambe IT Solution Theme - Navy, Orange, Grey */
+    --background: 210 20% 98%;
+    --foreground: 220 40% 13%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 40% 13%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 40% 13%;
+    --primary: 220 60% 20%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 15% 95%;
+    --secondary-foreground: 220 40% 13%;
+    --muted: 210 15% 95%;
+    --muted-foreground: 220 10% 45%;
+    --accent: 25 95% 53%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 13% 88%;
+    --input: 220 13% 88%;
+    --ring: 220 60% 20%;
+    --radius: 0.5rem;
+    
+    /* Navy shades */
+    --navy: 220 60% 20%;
+    --navy-light: 220 50% 30%;
+    --navy-dark: 220 70% 12%;
+    
+    /* Orange accent */
+    --orange: 25 95% 53%;
+    --orange-light: 25 95% 60%;
+    --orange-dark: 25 95% 45%;
+    
+    /* Grey tones */
+    --grey-light: 210 20% 98%;
+    --grey: 210 10% 85%;
+    --grey-dark: 210 10% 60%;
+  }
+
+  .dark {
+    --background: 220 40% 10%;
+    --foreground: 0 0% 98%;
+    --card: 220 40% 13%;
+    --card-foreground: 0 0% 98%;
+    --popover: 220 40% 13%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 25 95% 53%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 30% 18%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 220 30% 18%;
+    --muted-foreground: 220 10% 65%;
+    --accent: 25 95% 53%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72.2% 50.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 30% 25%;
+    --input: 220 30% 25%;
+    --ring: 25 95% 53%;
+    
+    --navy: 220 50% 30%;
+    --navy-light: 220 40% 40%;
+    --navy-dark: 220 60% 20%;
+    
+    --orange: 25 95% 53%;
+    --orange-light: 25 95% 60%;
+    --orange-dark: 25 95% 45%;
+    
+    --grey-light: 220 30% 25%;
+    --grey: 220 20% 35%;
+    --grey-dark: 220 10% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: "Inter Variable", "Inter", system-ui, sans-serif;
+  }
+
+  button:not([disabled]),
+  [role="button"]:not([disabled]) {
+    cursor: pointer;
+  }
+}
