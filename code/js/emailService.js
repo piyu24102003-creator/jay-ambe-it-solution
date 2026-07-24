@@ -27,11 +27,12 @@ export const sendEnquiry = async (formData) => {
     config.EMAILJS_SERVICE_ID,
     config.EMAILJS_TEMPLATE_ID,
     {
-      from_name: formData.name,
+      name: formData.name,
       mobile: formData.mobile,
-      reply_to: formData.email,
+      email: formData.email,
       service: formData.service,
-      message: formData.message
+      message: formData.message,
+      time: new Date().toLocaleString()
     }
   );
 
