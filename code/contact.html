@@ -40,7 +40,7 @@
     <nav class="navbar navbar-expand-lg navbar-dark fixed-top py-3">
       <div class="container">
         <a class="navbar-brand d-flex align-items-center" href="/index.html">
-          <img src="/images/logo.png" alt="Jay Ambe IT Solution Logo" class="me-2">
+          <span class="fw-bold text-white fs-4">Jay Ambe <span style="color: var(--orange-accent);">IT Solution</span></span>
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
@@ -145,26 +145,26 @@
           <div class="contact-form-card">
             <h3 class="mb-4 text-navy-primary" style="color: var(--navy-primary);">Send Message</h3>
             
-            <form id="contactForm" novalidate>
+            <form id="contactForm" name="contact" data-netlify="true" novalidate>
               <div class="row g-3">
                 <div class="col-md-6">
                   <label for="name" class="form-label small fw-semibold text-muted">Full Name</label>
-                  <input type="text" class="form-control" id="name" required placeholder="Enter full name">
+                  <input type="text" class="form-control" id="name" name="name" required placeholder="Enter full name">
                   <div class="invalid-feedback">Please enter your name.</div>
                 </div>
                 <div class="col-md-6">
                   <label for="mobile" class="form-label small fw-semibold text-muted">Mobile Number</label>
-                  <input type="tel" class="form-control" id="mobile" pattern="[0-9]{10}" required placeholder="10-digit number">
+                  <input type="tel" class="form-control" id="mobile" name="mobile" pattern="[0-9]{10}" required placeholder="10-digit number">
                   <div class="invalid-feedback">Please enter a valid 10-digit mobile number.</div>
                 </div>
                 <div class="col-12">
                   <label for="email" class="form-label small fw-semibold text-muted">Email Address</label>
-                  <input type="email" class="form-control" id="email" required placeholder="name@domain.com">
+                  <input type="email" class="form-control" id="email" name="email" required placeholder="name@domain.com">
                   <div class="invalid-feedback">Please enter a valid email address.</div>
                 </div>
                 <div class="col-12">
                   <label for="service" class="form-label small fw-semibold text-muted">Service Required</label>
-                  <select class="form-select" id="service" required>
+                  <select class="form-select" id="service" name="service" required>
                     <option value="" disabled selected>Select service</option>
                     <option value="CCTV Installation">CCTV Installation</option>
                     <option value="IP Camera Solutions">IP Camera Solutions</option>
@@ -178,7 +178,7 @@
                 </div>
                 <div class="col-12">
                   <label for="message" class="form-label small fw-semibold text-muted">Message Details</label>
-                  <textarea class="form-control" id="message" rows="4" required placeholder="Explain your requirement..."></textarea>
+                  <textarea class="form-control" id="message" name="message" rows="4" required placeholder="Explain your requirement..."></textarea>
                   <div class="invalid-feedback">Please enter details of your request.</div>
                 </div>
                 <div class="col-12 mt-4">
@@ -217,7 +217,7 @@
     <div class="container">
       <div class="row g-4">
         <div class="col-lg-4 col-md-6">
-          <img src="/images/logo.png" alt="Jay Ambe Footer Logo" class="footer-logo">
+          <h4 class="fw-bold text-white mb-3">Jay Ambe <span style="color: var(--orange-accent);">IT Solution</span></h4>
           <p class="mb-4">Jay Ambe IT Solution delivers premium, scalable surveillance, networking, and custom software development solutions tailored to optimize business operations.</p>
           <div class="social-icons">
             <a href="#" class="social-icon"><i class="fa-brands fa-facebook-f"></i></a>

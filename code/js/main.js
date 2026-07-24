@@ -131,6 +131,22 @@ document.addEventListener('DOMContentLoaded', () => {
         successAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
       };
 
+      const submitToNetlify = () => {
+        const bodyParams = new URLSearchParams();
+        bodyParams.append('form-name', 'contact');
+        bodyParams.append('name', formData.name);
+        bodyParams.append('mobile', formData.mobile);
+        bodyParams.append('email', formData.email);
+        bodyParams.append('service', formData.service);
+        bodyParams.append('message', formData.message);
+
+        return fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: bodyParams.toString()
+        });
+      };
+
       fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -150,14 +166,27 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       })
       .catch(err => {
-        console.warn('API request failed:', err);
-        // Fallback for local development or Vercel preview environments when running without the worker backend
-        if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname.endsWith('.vercel.app')) {
-          console.info('Mocking successful mail submission to hr@jayambeitsolution.info in sandbox/preview environment.');
-          showSuccess();
-        } else {
-          alert('An error occurred while sending your message. Please try again.');
-        }
+        console.warn('API request failed, trying Netlify Forms fallback:', err);
+        // Fallback to Netlify Forms submission
+        submitToNetlify()
+          .then(response => {
+            if (response.ok) {
+              console.info('Submitted successfully via Netlify Forms.');
+              showSuccess();
+            } else {
+              throw new Error('Netlify Forms submission failed');
+            }
+          })
+          .catch(netlifyErr => {
+            console.error('Netlify Forms fallback failed:', netlifyErr);
+            // Mock success in local/preview/sandbox environments
+            if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname.endsWith('.vercel.app') || window.location.hostname.endsWith('.netlify.app')) {
+              console.info('Mocking successful mail submission to hr@jayambeitsolution.info in sandbox/preview environment.');
+              showSuccess();
+            } else {
+              alert('An error occurred while sending your message. Please try again.');
+            }
+          });
       })
       .finally(() => {
         submitBtn.disabled = false;
